@@ -1,0 +1,11 @@
+# GLM-5.3 (open weights) served by Sarvam, /v2/responses, default reasoning (max).
+# 0.2.0: earlier reasoning is not sent back (history_reasoning: omit). In 2c (0.1.0) Sarvam
+# refused 2 of 4 resent reasoning items ("encrypted_content is not valid"); Sarvam's
+# documented tool loop sends only the calls and their results.
+app: glm-5-3
+version: 0.2.0
+provider: sarvam
+model: glm5.3
+params:
+  max_output_tokens: 4096
+history_reasoning: omit

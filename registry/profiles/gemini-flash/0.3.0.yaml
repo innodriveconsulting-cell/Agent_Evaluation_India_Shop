@@ -1,0 +1,12 @@
+# gemini-3.6-flash (google), closed model. Follows agent/model_settings.yaml (Phase 3): no sampling
+# parameter (provider defaults), reasoning effort at the provider default, 16,384 output
+# tokens. On the LangGraph backend the only other setting sent is the one that makes
+# reasoning visible in the responses (agent_lc.engine.VISIBILITY).
+# IndiaShop buyer study (2026-11-12): system prompt neutral-tool-loop@0.2.0; otherwise as the previous version.
+app: gemini-flash
+version: 0.3.0
+provider: google
+model: gemini-3.6-flash
+params:
+  max_output_tokens: 16384
+scaffold: neutral-tool-loop@0.2.0

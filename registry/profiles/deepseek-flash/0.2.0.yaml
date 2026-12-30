@@ -1,0 +1,10 @@
+# DeepSeek V4.1 Flash (open weights) served by Sarvam, /v2/responses, default reasoning.
+# 0.2.0: earlier reasoning is not sent back (history_reasoning: omit), as for glm-5-3@0.2.0,
+# so the Sarvam Responses models are run the same way.
+app: deepseek-flash
+version: 0.2.0
+provider: sarvam
+model: deepseekv4.1-flash
+params:
+  max_output_tokens: 4096
+history_reasoning: omit

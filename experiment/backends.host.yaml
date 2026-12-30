@@ -1,0 +1,7 @@
+# As backends.yaml, for running exp_server on the host (agent-lc's API published on 8771).
+backends:
+  env-v0:
+    url: http://127.0.0.1:8771
+    caller_key_env: EXP_CALLER_KEY_ENV_V0
+    records_schema: agent_lc_v1
+    note: agent-lc + ucp-mcp over base_schema_v0

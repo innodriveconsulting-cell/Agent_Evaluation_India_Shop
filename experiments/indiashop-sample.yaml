@@ -1,0 +1,20 @@
+# The six agent configurations of the paper on the two public task families. The study ran
+# the full set of 100 tasks in three batches with the same agents and run options.
+spec_version: 1
+name: indiashop-sample
+description: The paper's six agents on the public sample tasks, 1 repeat, single turn.
+mode: single_turn
+user_source: scripted
+requests: indiashop-buyer-sample@0.2.0
+agents:
+  - {profile: glm-5-3@0.6.0, backend: env-v0}
+  - {profile: deepseek-flash@0.6.0, backend: env-v0}
+  - {profile: gpt-5-4@0.2.0, backend: env-v0}
+  - {profile: haiku@0.3.0, backend: env-v0}
+  - {profile: gemini-flash-jsonschema@0.2.0, backend: env-v0}
+  - {profile: gemma-4-31b@0.4.0, backend: env-v0}
+repeats: 1
+seed: 20261113
+concurrency: 6
+budget_usd: 5
+run_options: {max_model_calls: 20}

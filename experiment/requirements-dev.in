@@ -1,0 +1,8 @@
+# Dev and test tools (exact, as agent-lc), constrained to the runtime lock.
+-c requirements.lock
+-r requirements.in
+pytest==9.1.1
+ruff==0.17.1
+mypy==2.4.0
+types-PyYAML==6.0.12.20260906
+pip-tools==7.6.2

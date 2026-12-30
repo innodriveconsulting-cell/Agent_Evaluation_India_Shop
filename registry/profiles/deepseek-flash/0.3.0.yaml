@@ -1,0 +1,10 @@
+# DeepSeek V4.1 Flash (open weights) served by Sarvam, /v2/chat/completions, default
+# reasoning. 0.3.0: Chat Completions with history_reasoning: replay, as glm-5-3@0.3.0, so
+# earlier reasoning goes back to the model as reasoning_content.
+app: deepseek-flash
+version: 0.3.0
+provider: sarvam
+model: deepseekv4.1-flash-chat
+params:
+  max_output_tokens: 4096
+history_reasoning: replay

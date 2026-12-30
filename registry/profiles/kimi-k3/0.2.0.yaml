@@ -1,0 +1,13 @@
+# Kimi K3 (open weights, beta: needs access for the key) served by Sarvam.
+# Follows agent/model_settings.yaml (Phase 2d): Chat Completions, temperature 1, top_p 0.95,
+# 16,384 output tokens, earlier reasoning replayed, reasoning effort at the provider default.
+app: kimi-k3
+version: 0.2.0
+provider: sarvam
+model: kimi-k3-chat
+params:
+  temperature: 1.0
+  max_output_tokens: 16384
+  extra:
+    top_p: 0.95
+history_reasoning: replay

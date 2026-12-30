@@ -1,0 +1,10 @@
+# gemini-4-argon (google), closed model, added 2026-11-01 to check its tool use against the
+# other models. Follows agent/model_settings.yaml: no sampling parameter (provider defaults),
+# reasoning effort at the provider default, 16,384 output tokens. On the LangGraph backend the
+# MCP tools go through LangChain's conversion, as for gemini-flash@0.2.0.
+app: gemini-argon
+version: 0.1.0
+provider: google
+model: gemini-4-argon
+params:
+  max_output_tokens: 16384

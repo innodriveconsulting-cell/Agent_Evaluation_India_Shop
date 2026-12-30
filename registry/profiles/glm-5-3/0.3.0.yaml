@@ -1,0 +1,11 @@
+# GLM-5.3 (open weights) served by Sarvam, /v2/chat/completions, default reasoning (max).
+# 0.3.0: Chat Completions, so earlier reasoning goes back to the model as reasoning_content
+# (history_reasoning: replay). On /v2/responses (0.1.0, 0.2.0) Sarvam does not feed earlier
+# reasoning to the model (agent/results/reasoning-probe, 2026-10-30).
+app: glm-5-3
+version: 0.3.0
+provider: sarvam
+model: glm5.3-chat
+params:
+  max_output_tokens: 4096
+history_reasoning: replay

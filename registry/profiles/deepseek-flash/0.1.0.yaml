@@ -1,0 +1,8 @@
+# DeepSeek V4.1 Flash (open weights) served by Sarvam, /v2/responses, default reasoning
+# (max). 4096 output tokens is the Starter plan limit.
+app: deepseek-flash
+version: 0.1.0
+provider: sarvam
+model: deepseekv4.1-flash
+params:
+  max_output_tokens: 4096

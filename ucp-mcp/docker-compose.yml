@@ -1,0 +1,51 @@
+# UCP catalog MCP server over Neon (base_schema_v0).
+#   docker compose up --build -d                       # serve at http://127.0.0.1:8765/mcp
+#   docker compose run --rm ucp-mcp-test               # tests (profile "test" starts on demand)
+#   docker compose --profile tunnel up -d ucp-mcp-tunnel   # optional public URL (see docs)
+name: ucp-mcp
+
+services:
+  ucp-mcp:
+    build:
+      context: .
+      target: runtime
+    image: ucp-mcp:local
+    env_file: .env
+    environment:
+      UCP_INDEX_ROOT: /data/index
+    volumes:
+      - ${UCP_INDEX_HOST_DIR:-./index}:/data/index
+    ports:
+      - "127.0.0.1:8765:8000"
+    restart: unless-stopped
+
+  ucp-mcp-test:
+    profiles: ["test"]
+    build:
+      context: .
+      target: dev
+    image: ucp-mcp:dev
+    env_file: .env
+    environment:
+      UCP_MCP_URL: http://ucp-mcp:8000/mcp
+      UCP_INDEX_ROOT: /tmp/index
+    depends_on:
+      ucp-mcp:
+        condition: service_healthy
+
+  # Optional: a Cloudflare quick tunnel that gives the server a public https URL (printed in
+  # `docker compose logs ucp-mcp-tunnel`). Not needed by the harness, which uses the Docker
+  # network. The Host header is rewritten to ucp-mcp:8000, which the server already allows.
+  ucp-mcp-tunnel:
+    profiles: ["tunnel"]
+    image: cloudflare/cloudflared:2026.10.2@sha256:0e56c13c7058fcef9c4f0e7d83372f82330548dbf8f8b366f3d8b506526d93b2
+    command:
+      - tunnel
+      - --no-autoupdate
+      - --url
+      - http://ucp-mcp:8000
+      - --http-host-header
+      - ucp-mcp:8000
+    depends_on:
+      ucp-mcp:
+        condition: service_healthy

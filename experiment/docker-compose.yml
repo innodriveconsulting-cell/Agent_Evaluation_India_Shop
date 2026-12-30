@@ -1,0 +1,71 @@
+# The experiment layer (exp-server) for pre-production: one-off commands in Docker on your
+# machine, the registry on Neon (exp_v0, Development branch), the agent reached on agent-lc's
+# network (http://agent-lc-api:8000). Start agent-lc (and ucp-mcp) first. From the repo root:
+#   docker compose -f experiment/docker-compose.yml build
+#   docker compose -f experiment/docker-compose.yml run --rm exp validate experiments/<name>.yaml
+#   docker compose -f experiment/docker-compose.yml run --rm exp enqueue experiments/<name>.yaml
+#   docker compose -f experiment/docker-compose.yml run --rm exp run <config id>
+#   docker compose -f experiment/docker-compose.yml run --rm exp report <config id> --out out/<name>.md
+#   docker compose -f experiment/docker-compose.yml --profile test run --rm exp-test
+# Settings come from experiment/.env (gitignored; template: experiment/.env.example). The
+# owner's connection string is never in .env: it is passed on the migrate command line only.
+# There is no long-running service: a run is a command that ends when no run is left.
+name: exp-server
+
+services:
+  exp:
+    build:
+      context: ..
+      dockerfile: experiment/Dockerfile
+      target: runtime
+    image: exp-server:local
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      EXP_MIGRATE_DATABASE_URL: ${EXP_MIGRATE_DATABASE_URL:-}
+    volumes:
+      # The researcher's inputs, read-only: a new request set or spec needs no rebuild.
+      - ../registry:/app/registry:ro
+      - ../experiments:/app/experiments:ro
+      # Where `report --out out/...` and `runs --out out/...` write (gitignored).
+      - ./out:/app/out
+    networks: [default, agent]
+    profiles: ["cli"]
+    restart: "no"
+
+  # Tests: ruff, mypy and pytest in the dev image against a throwaway local Postgres.
+  exp-pg:
+    profiles: ["test"]
+    image: postgres:17.11@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
+    environment:
+      POSTGRES_USER: exp
+      POSTGRES_PASSWORD: exp
+      POSTGRES_DB: exp
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U exp -d exp"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [default]
+
+  exp-test:
+    profiles: ["test"]
+    build:
+      context: ..
+      dockerfile: experiment/Dockerfile
+      target: dev
+    image: exp-server:dev
+    environment:
+      EXP_TEST_DATABASE_URL: postgresql://exp:exp@exp-pg:5432/exp
+    depends_on:
+      exp-pg:
+        condition: service_healthy
+    networks: [default]
+
+networks:
+  agent:
+    external: true
+    name: agent-lc_default

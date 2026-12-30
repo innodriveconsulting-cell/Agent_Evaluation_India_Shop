@@ -1,0 +1,20 @@
+# Format example for request sets (not study data). A real set is written by the researcher
+# as registry/requests/<name>/<version>.yaml and never edited after an experiment used it.
+request_set_version: 1
+name: format-example
+version: 0.1.0
+description: Two single-turn requests and one two-turn request, to show the format.
+requests:
+  - id: q01
+    turns:
+      - I need a blue formal shirt for office, under 1500 rupees.
+    meta: {product_type: shirt}
+  - id: q02
+    turns:
+      - Looking for a cotton kurta for Diwali, something under 2000 rupees.
+    meta: {product_type: kurta}
+  - id: q03
+    turns:
+      - Can you help me find running shoes for women?
+      - Is there anything cheaper?
+    meta: {product_type: shoes}

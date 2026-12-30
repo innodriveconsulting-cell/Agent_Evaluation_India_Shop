@@ -1,0 +1,13 @@
+# Sarvam 105B, reserve model (out of the runs for now; served context 32,768 tokens).
+# Follows agent/model_settings.yaml (Phase 2d): Chat Completions, temperature 1, top_p 0.95,
+# 16,384 output tokens, earlier reasoning replayed, reasoning effort at the provider default.
+app: sarvam-105b
+version: 0.2.0
+provider: sarvam
+model: sarvam-105b-v2
+params:
+  temperature: 1.0
+  max_output_tokens: 16384
+  extra:
+    top_p: 0.95
+history_reasoning: replay

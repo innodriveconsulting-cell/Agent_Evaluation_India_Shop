@@ -1,0 +1,5 @@
+# Dev and test tools on top of requirements.lock (exact). requirements-dev.lock pins them all.
+-r requirements.lock
+pytest==9.1.1
+ruff==0.17.1
+mypy==2.4.0

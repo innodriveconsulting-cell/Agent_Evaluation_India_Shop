@@ -1,0 +1,8 @@
+# Gemma 4 (31B, open weights) served by Sarvam, /v2/responses, default reasoning. 4096
+# output tokens is the Starter plan limit.
+app: gemma-4-31b
+version: 0.1.0
+provider: sarvam
+model: gemma4
+params:
+  max_output_tokens: 4096

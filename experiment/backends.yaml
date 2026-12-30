@@ -1,0 +1,10 @@
+# Agent stacks the experiment layer can run against (one stack = agent-lc plus the ucp-mcp it
+# talks to, over one catalog version). A spec names a backend by its key here.
+# Inside Docker (the exp-server service on the agent-lc_default network).
+# From the host, use backends.host.yaml (--backends or EXP_BACKENDS_FILE).
+backends:
+  env-v0:
+    url: http://agent-lc-api:8000
+    caller_key_env: EXP_CALLER_KEY_ENV_V0
+    records_schema: agent_lc_v1
+    note: agent-lc + ucp-mcp over base_schema_v0

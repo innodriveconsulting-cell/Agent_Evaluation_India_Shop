@@ -1,0 +1,25 @@
+# Build context of the agent-lc and exp-server images (built from the repo root): an
+# allowlist, so results, docs and secrets never reach the Docker daemon. ucp-mcp builds from
+# its own folder.
+*
+!registry/
+!contract/agent-contract@2/
+!agent-lc/requirements.lock
+!agent-lc/requirements-dev.lock
+!agent-lc/pyproject.toml
+!agent-lc/src/
+!agent-lc/sql/
+!agent-lc/tests/
+!experiments/
+!experiment/requirements.lock
+!experiment/requirements-dev.lock
+!experiment/pyproject.toml
+!experiment/backends.yaml
+!experiment/src/
+!experiment/sql/
+!experiment/tests/
+**/.env
+**/__pycache__
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache

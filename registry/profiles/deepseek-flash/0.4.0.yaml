@@ -1,0 +1,13 @@
+# DeepSeek V4.1 Flash (open weights) served by Sarvam.
+# Follows agent/model_settings.yaml (Phase 2d): Chat Completions, temperature 1, top_p 0.95,
+# 16,384 output tokens, earlier reasoning replayed, reasoning effort at the provider default.
+app: deepseek-flash
+version: 0.4.0
+provider: sarvam
+model: deepseekv4.1-flash-chat
+params:
+  temperature: 1.0
+  max_output_tokens: 16384
+  extra:
+    top_p: 0.95
+history_reasoning: replay

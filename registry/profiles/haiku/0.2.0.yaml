@@ -1,0 +1,10 @@
+# claude-haiku-5-5 (anthropic), closed model. Follows agent/model_settings.yaml (Phase 3): no sampling
+# parameter (provider defaults), reasoning effort at the provider default, 16,384 output
+# tokens. On the LangGraph backend the only other setting sent is the one that makes
+# reasoning visible in the responses (agent_lc.engine.VISIBILITY).
+app: haiku
+version: 0.2.0
+provider: anthropic
+model: claude-haiku-5-5
+params:
+  max_output_tokens: 16384

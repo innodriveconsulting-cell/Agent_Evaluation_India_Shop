@@ -1,0 +1,27 @@
+# Model settings policy. One file for every model, so the settings are not a confound: the
+# current version of every app must follow it, checked when the profiles load
+# (agent_lc.service.settings). Older versions stay loadable for their sessions.
+#
+# Open-weight models get explicit, identical sampling settings; closed models run at their
+# provider's defaults (no sampling parameter is sent). Reasoning effort is the provider's
+# default for every model (a separate rule in profiles.py). Model settings live in profile
+# files only, never in environment variables, so a session's recorded profile always says
+# what was sent.
+#
+# Version 2 (2026-11-04): open models send their reasoning back (reasoning_replay), as
+# LangChain's Anthropic and Gemini classes do for closed models; it replaces version 1's
+# history_reasoning, a setting of the native backend that agent-lc never read.
+version: 2
+open:
+  providers: [sarvam, modal]
+  api: chat_completions        # Sarvam's API that returns reasoning_content
+  temperature: 1.0             # Sarvam's documented example values for these models
+  top_p: 0.95
+  max_output_tokens: 16384
+  reasoning_replay: true       # each answer's reasoning_content goes back with it
+  refused_params: [top_k]      # GLM-5.3 returns 400 for any top_k
+closed:
+  providers: [openai, anthropic, google]
+  refused_params: [temperature, top_p, top_k, topP, topK]
+  max_output_tokens: 16384     # the same budget as open models, so no turn is cut short by a
+                               # library or provider default

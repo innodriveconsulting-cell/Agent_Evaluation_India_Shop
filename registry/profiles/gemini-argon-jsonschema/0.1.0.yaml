@@ -1,0 +1,11 @@
+# gemini-4-argon (google), closed model, harness variant of gemini-argon@0.1.0 (added
+# 2026-11-01). The same model and settings, with one difference: on the LangGraph backend each
+# MCP tool goes to Gemini as its served JSON Schema (parametersJsonSchema), the schema the other
+# providers receive, instead of through LangChain's conversion.
+app: gemini-argon-jsonschema
+version: 0.1.0
+provider: google
+model: gemini-4-argon
+params:
+  max_output_tokens: 16384
+tool_schema: json_schema

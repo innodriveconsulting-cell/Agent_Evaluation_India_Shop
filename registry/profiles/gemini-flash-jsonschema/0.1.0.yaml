@@ -1,0 +1,13 @@
+# gemini-3.6-flash (google), closed model, harness variant of gemini-flash@0.2.0 for T6 (decided 2026-10-31,
+# option C of docs/agent_closed_check_3a.md section 5). The same model and settings as
+# gemini-flash@0.2.0 (agent/model_settings.yaml: provider defaults, 16,384 output tokens, reasoning
+# visible), with one difference: on the LangGraph backend each MCP tool goes to Gemini as its
+# served JSON Schema (parametersJsonSchema) instead of through LangChain's conversion, which
+# turns the allOf field catalog.context into a string and marks every nested field required.
+app: gemini-flash-jsonschema
+version: 0.1.0
+provider: google
+model: gemini-3.6-flash
+params:
+  max_output_tokens: 16384
+tool_schema: json_schema

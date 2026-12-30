@@ -1,0 +1,18 @@
+# Format example for experiment specs (not a study). Check it with:
+#   python -m exp_server validate experiments/format-example.yaml --offline
+spec_version: 1
+name: format-example
+description: Single-turn requests of the format example on two cheap apps.
+mode: single_turn                 # single_turn | multi_turn
+user_source: scripted             # scripted now; llm_simulator later
+requests: format-example@0.1.0    # registry/requests/format-example/0.1.0.yaml
+request_ids: [q01, q02]           # optional: a subset, in this order (q03 has two turns)
+agents:                           # profile = app@version (the app's current version)
+  - {profile: gpt-5-4@0.1.0, backend: env-v0}
+  - {profile: gemma-4-31b@0.3.0, backend: env-v0}
+repeats: 2                        # runs per (agent, request)
+seed: 20261103                    # seeds the run order
+concurrency: 4                    # conversations in flight at once
+budget_usd: 1
+stop_rules: {max_infra_failures: 10, max_attempts_per_run: 3}
+run_options: {max_model_calls: 10}

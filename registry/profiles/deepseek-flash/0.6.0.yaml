@@ -1,0 +1,16 @@
+# DeepSeek V4.1 Flash (open weights) served by Sarvam.
+# Follows registry/model_settings.yaml version 2 (2026-11-04): Chat Completions, temperature 1,
+# top_p 0.95, 16,384 output tokens, reasoning effort at the provider default, and each answer's
+# reasoning_content sent back with it (reasoning_replay). Otherwise as the previous version.
+# IndiaShop buyer study (2026-11-11): system prompt neutral-tool-loop@0.2.0; otherwise as the previous version.
+app: deepseek-flash
+version: 0.6.0
+provider: sarvam
+model: deepseekv4.1-flash-chat
+params:
+  temperature: 1.0
+  max_output_tokens: 16384
+  extra:
+    top_p: 0.95
+reasoning_replay: true
+scaffold: neutral-tool-loop@0.2.0

@@ -1,0 +1,6 @@
+# The experiment layer's runtime set (exact; versions as agent-lc where shared).
+# requirements.lock pins the full set with hashes (README, Lock files).
+httpx==0.28.1
+pydantic==2.14.1
+PyYAML==6.0.3
+psycopg[binary]==3.3.6

@@ -1,0 +1,18 @@
+# Named sets of apps (one app = one agent profile = one model) for the PowerShell chat
+# (agent-lc/scripts/chat.ps1 -Set <name>). A request sent to a set goes to every model in it,
+# each in its own session. Keep one set per line in this flow form: chat.ps1 reads it
+# without a YAML library.
+#
+# The current version of each app is used for new sessions (registry/profiles/<app>/).
+# kimi-k3 is left out (Sarvam beta access), sarvam-105b is in reserve (32,768-token context),
+# gemma-4 (Modal) needs token prices first. OpenAI: gpt-5-4 for now (2026-10-31); luna stays
+# loaded and can be named with -Models.
+open: [glm-5-3, deepseek-flash, gemma-4-31b]
+closed: [gpt-5-4, haiku, gemini-flash, gemini-flash-lite]
+all: [glm-5-3, deepseek-flash, gemma-4-31b, gpt-5-4, haiku, gemini-flash, gemini-flash-lite]
+# Every Gemini model, as LangChain ships it and with the served JSON Schema (option C of
+# docs/agent_closed_check_3a.md section 5); Gemini 4 Argon added 2026-11-01.
+gemini: [gemini-flash, gemini-flash-jsonschema, gemini-flash-lite, gemini-flash-lite-jsonschema, gemini-argon, gemini-argon-jsonschema]
+# The nine T6 cells: three open, four closed as shipped, two Gemini variants.
+t6: [glm-5-3, deepseek-flash, gemma-4-31b, gpt-5-4, haiku, gemini-flash, gemini-flash-lite, gemini-flash-jsonschema, gemini-flash-lite-jsonschema]
+cheap: [gpt-5-4, gemma-4-31b]

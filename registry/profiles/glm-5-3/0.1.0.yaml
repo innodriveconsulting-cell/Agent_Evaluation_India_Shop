@@ -1,0 +1,7 @@
+# GLM-5.3 (open weights) served by Sarvam, /v2/responses, default reasoning (max).
+app: glm-5-3
+version: 0.1.0
+provider: sarvam
+model: glm5.3
+params:
+  max_output_tokens: 4096

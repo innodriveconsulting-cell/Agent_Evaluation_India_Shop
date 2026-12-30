@@ -1,0 +1,33 @@
+# Connection strings (DATABASE_URL); never commit
+.env
+.env.*
+!.env.example
+!.env.v1.example
+
+# ucp-mcp: index artifacts are rebuilt, never committed
+ucp-mcp/index/
+ucp-mcp/index-rebuild/
+
+# harness: local run records (JSONL) are data, never committed
+harness/runs/
+
+# Python byte-code and local installs (tests may run outside Docker)
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local databases (the catalog builds; the catalog lives on Neon as base_schema_v0), never committed
+*.db
+*.sqlite
+*.sqlite3
+
+# Product data and secrets never belong in this repository
+*.csv
+*.dump*
+.env
+
+# Grader inputs and outputs are product data
+grader/cache/
+tables/

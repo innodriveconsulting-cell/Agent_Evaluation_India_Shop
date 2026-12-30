@@ -1,0 +1,5 @@
+# Gemini 3.6 Flash at the provider's default thinking level (medium by default).
+app: gemini-flash
+version: 0.1.0
+provider: google
+model: gemini-3.6-flash

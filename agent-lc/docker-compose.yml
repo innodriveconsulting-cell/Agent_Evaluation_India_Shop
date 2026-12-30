@@ -1,0 +1,100 @@
+# The LangGraph agent backend (agent-lc) for pre-production: API and worker in Docker on your
+# machine, the database on Neon (agent_lc_v1, Development branch), the tools from ucp-mcp
+# (started first from ucp-mcp/, also on Neon). Runbook: agent-lc/RUNBOOK.md. From the repo
+# root:
+#   docker compose -f agent-lc/docker-compose.yml build
+#   docker compose -f agent-lc/docker-compose.yml up -d                  # API and one worker
+#   docker compose -f agent-lc/docker-compose.yml run --rm agent-lc-cli check-session <id>
+#   docker compose -f agent-lc/docker-compose.yml --profile test run --rm agent-lc-test
+# Settings come from agent-lc/.env (gitignored; template: agent-lc/.env.example). The owner's
+# connection string is never in .env: it is passed on the migrate command line only.
+name: agent-lc
+
+x-agent-lc: &agent-lc
+  build:
+    context: ..
+    dockerfile: agent-lc/Dockerfile
+    target: runtime
+  image: agent-lc:local
+  env_file:
+    - path: .env
+      required: false
+  networks: [default, ucp]
+
+services:
+  # The front door: checks caller keys, queues turns, answers reads; never calls a model.
+  agent-lc-api:
+    <<: *agent-lc
+    command: ["api"]
+    environment:
+      AGENT_SCHEMA: ${AGENT_LC_SCHEMA:-agent_lc_v1}  # pinned here: wins over .env
+      AGENT_MCP_URL: ${AGENT_MCP_URL:-http://ucp-mcp:8000/mcp}
+      AGENT_SYNC_TIMEOUT_S: ${AGENT_SYNC_TIMEOUT_S:-300}
+    ports:
+      - "127.0.0.1:8771:8000"
+    mem_limit: 384m
+    restart: unless-stopped
+
+  # The agent: runs queued turns (LangGraph, model calls, MCP tools). Scale with
+  # --scale agent-lc-worker=N. Memory per slot on this backend is not measured yet
+  # (the 2b sizing is the native backend's), so the limit is generous for 4 slots.
+  agent-lc-worker:
+    <<: *agent-lc
+    command: ["worker"]
+    environment:
+      AGENT_SCHEMA: ${AGENT_LC_SCHEMA:-agent_lc_v1}
+      AGENT_MCP_URL: ${AGENT_MCP_URL:-http://ucp-mcp:8000/mcp}
+      AGENT_WORKER_SLOTS: ${AGENT_WORKER_SLOTS:-4}
+      AGENT_PROVIDER_LIMITS: ${AGENT_PROVIDER_LIMITS:-anthropic=2,google=2,openai=2,sarvam=2,modal=2}
+    mem_limit: 768m
+    stop_grace_period: 10m
+    restart: unless-stopped
+
+  # One-off commands: migrate (owner URL from the shell), caller create, check-session.
+  #   docker compose -f agent-lc/docker-compose.yml run --rm agent-lc-cli <command>
+  agent-lc-cli:
+    <<: *agent-lc
+    profiles: ["cli"]
+    environment:
+      AGENT_SCHEMA: ${AGENT_LC_SCHEMA:-agent_lc_v1}
+      AGENT_MIGRATE_DATABASE_URL: ${AGENT_MIGRATE_DATABASE_URL:-}
+    restart: "no"
+
+  # Tests: ruff, mypy and pytest in the dev image against a throwaway local Postgres.
+  agent-lc-pg:
+    profiles: ["test"]
+    image: postgres:17.11@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent
+      POSTGRES_DB: agent
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agent"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [default]
+
+  agent-lc-test:
+    profiles: ["test"]
+    build:
+      context: ..
+      dockerfile: agent-lc/Dockerfile
+      target: dev
+    image: agent-lc:dev
+    environment:
+      AGENT_TEST_DATABASE_URL: postgresql://agent:agent@agent-lc-pg:5432/postgres
+      # The golden tests read the real ucp-mcp (local, read-only, no spend).
+      AGENT_GOLDEN_MCP_URL: ${AGENT_GOLDEN_MCP_URL:-http://ucp-mcp:8000/mcp}
+      AGENT_MCP_TOKEN: ${AGENT_MCP_TOKEN:-}
+    depends_on:
+      agent-lc-pg:
+        condition: service_healthy
+    networks: [default, ucp]
+
+networks:
+  ucp:
+    external: true
+    name: ucp-mcp_default

@@ -1,0 +1,352 @@
+# Approved model registry. An agent profile may only use a model id listed here.
+# Schema: agent-lc/src/agent_lc/common/registry.py. An entry is added only after the id is
+# verified against the provider's own documentation (source_url, checked_on).
+# A profile accepts an entry when fixed_snapshot is true or allow_unpinned is true.
+# Sessions on entries with fixed_snapshot false are marked model_pinned: false.
+# Approved, no app yet (2026-11-04): claude-opus-5-5, claude-sonnet-5-5, gpt-6-astra,
+# gpt-6.1-sol, sarvam-105b (the /v1 entry; the app uses sarvam-105b-v2). Each is priced, so
+# an app needs only a profile file.
+models:
+  # Anthropic. Adaptive thinking is on by default on the 5.5 generation (Opus 5.5 cannot
+  # turn it off; Sonnet 5.5 offers between_tools; Haiku 5.5 allows disabled at effort high or
+  # below). thinking.display defaults to "omitted" (empty thinking text, signature only), so
+  # the adapter sends display "summarized" for these entries (reasoning_visibility summary).
+  # The API never returns raw thinking; no separate thinking token count is reported.
+  # Effort: output_config.effort low|medium|high|xhigh|max (default high). Verified 2026-10-24
+  # from the Opus/Sonnet/Haiku 5.5 migration guides on platform.claude.com.
+  - provider: anthropic
+    model_id: claude-opus-5-5
+    adapter: anthropic
+    base_url: null
+    fixed_snapshot: true
+    source_url: https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions
+    checked_on: 2026-10-20
+    notes: dateless IDs from the 4.6 generation onward are fixed snapshots
+    reasoning_visibility: summary
+  - provider: anthropic
+    model_id: claude-sonnet-5-5
+    adapter: anthropic
+    base_url: null
+    fixed_snapshot: true
+    source_url: https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions
+    checked_on: 2026-10-20
+    notes: dateless IDs from the 4.6 generation onward are fixed snapshots
+    reasoning_visibility: summary
+  - provider: anthropic
+    model_id: claude-haiku-5-5
+    adapter: anthropic
+    base_url: null
+    fixed_snapshot: true
+    source_url: https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions
+    checked_on: 2026-10-20
+    notes: dateless IDs from the 4.6 generation onward are fixed snapshots
+    reasoning_visibility: summary
+
+  # Google. includeThoughts returns thought summaries, not raw thoughts; the raw thought
+  # count is usageMetadata.thoughtsTokenCount. Gemini 3.6 Flash thinkingLevel: minimal, low,
+  # medium (default), high; minimal does not guarantee thinking off. Specs set thinkingLevel
+  # in params.extra.thinkingConfig (merged with includeThoughts). Thought signatures are
+  # required in function calling and are passed back unchanged. Verified 2026-10-24 from
+  # ai.google.dev/gemini-api/docs/generate-content/thinking.
+  - provider: google
+    model_id: gemini-3.6-flash
+    adapter: google
+    base_url: null
+    fixed_snapshot: true
+    source_url: https://ai.google.dev/gemini-api/docs/models
+    checked_on: 2026-10-20
+    notes: stable names point to a specific stable model; "-latest" names are moving aliases
+    reasoning_visibility: summary
+  # Gemini 4 Argon: function calling supported; thinking low, medium or high; 1,048,576-token
+  # context (input and output together), 65,536 output tokens by default. Verified 2026-11-01
+  # from ai.google.dev/gemini-api/docs/models/gemini-4-argon. Thought summaries are not stated
+  # on the page; set to summary like the other Gemini models. First run (2026-11-01): only
+  # opaque thought signatures came back, no summary text, as for gemini-3.5-flash-lite.
+  - provider: google
+    model_id: gemini-4-argon
+    adapter: google
+    base_url: null
+    fixed_snapshot: true
+    source_url: https://ai.google.dev/gemini-api/docs/models/gemini-4-argon
+    checked_on: 2026-11-01
+    notes: stable name gemini-4-argon
+    reasoning_visibility: summary
+  # Gemini 3.5 Flash-Lite: thinkingLevel minimal (default) or low; function calling supported.
+  # Verified 2026-10-25 from ai.google.dev/gemini-api/docs/models and .../pricing.
+  - provider: google
+    model_id: gemini-3.5-flash-lite
+    adapter: google
+    base_url: null
+    fixed_snapshot: true
+    source_url: https://ai.google.dev/gemini-api/docs/models
+    checked_on: 2026-10-25
+    notes: stable names point to a specific stable model; "-latest" names are moving aliases
+    reasoning_visibility: summary
+
+  # OpenAI. Each model page lists one "default snapshot" equal to the model id and no dated
+  # snapshot, and does not say the id never changes, so the ids are treated as unpinned.
+  # Reasoning: the Responses API never returns the raw chain of thought; a summary comes back
+  # only when reasoning.summary is requested, so the adapter adds summary "auto" for these
+  # entries (reasoning_visibility summary). reasoning tokens: usage.output_tokens_details.
+  # Stateless use: store false + include reasoning.encrypted_content. Verified 2026-10-24 from
+  # the OpenAI cookbook "Better performance from reasoning models using the Responses API".
+  - provider: openai
+    model_id: gpt-6-astra
+    adapter: openai
+    base_url: null
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://developers.openai.com/api/docs/models/gpt-6-astra
+    checked_on: 2026-10-21
+    notes: default snapshot gpt-6-astra, no dated snapshot listed; Responses API; reasoning tokens
+    reasoning_visibility: summary
+  - provider: openai
+    model_id: gpt-6.1-sol
+    adapter: openai
+    base_url: null
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://developers.openai.com/api/docs/models/gpt-6.1-sol
+    checked_on: 2026-10-21
+    notes: default snapshot gpt-6.1-sol, no dated snapshot listed; tool calling only in the Responses API
+    reasoning_visibility: summary
+  - provider: openai
+    model_id: gpt-6-luna
+    adapter: openai
+    base_url: null
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://developers.openai.com/api/docs/models/gpt-6-luna
+    checked_on: 2026-10-21
+    notes: default snapshot gpt-6-luna, no dated snapshot listed; smallest current model
+    reasoning_visibility: summary
+  # GPT-5.4, the OpenAI model for now (decided 2026-10-31). GET /v1/models with the project's
+  # key lists gpt-5.4 and its dated snapshot gpt-5.4-2026-03-05; the snapshot is sent, so the
+  # model does not change under a run. The docs host is not reachable from the cloud
+  # container: price and default reasoning to confirm from the model page.
+  - provider: openai
+    model_id: gpt-5.4
+    served_model_id: gpt-5.4-2026-03-05
+    adapter: openai
+    base_url: null
+    fixed_snapshot: true
+    source_url: https://developers.openai.com/api/docs/models/gpt-5.4
+    checked_on: 2026-10-31
+    notes: dated snapshot gpt-5.4-2026-03-05 (GET /v1/models, 2026-10-31); Responses API
+    reasoning_visibility: summary
+
+  # Sarvam (OpenAI-compatible API)
+  - provider: sarvam
+    model_id: sarvam-105b
+    adapter: openai_compatible
+    base_url: https://api.sarvam.ai/v1
+    max_output_tokens: 4096
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://docs.sarvam.ai/api/chat-completion/overview
+    checked_on: 2026-10-20
+    notes: >-
+      V1 stable API; ID is unversioned with no published snapshot guarantee; tool calling
+      via tools and tool_choice; reasoning returned as reasoning_content (docs do not say if
+      full or summarised); Bearer auth accepted. reasoning_effort low (default), medium or
+      high; reasoning_content is returned only when reasoning_effort is set explicitly;
+      reasoning tokens count toward max_tokens. max_output_tokens 4096 is the Starter plan
+      limit (research team, 2026-10-21). Pilot (2026-10-21) and tool tasks: reasoning_content
+      came back null or empty on every call while reasoning tokens were billed, so no trace
+      is available from this API. Kept as a no-trace arm; excluded from trace analyses (H5). The same
+      model on /v2 returns reasoning text; see sarvam-105b-v2.
+    reasoning_visibility: none
+  # Sarvam 105B through Sarvam's /v2 Chat Completions. A separate agent from sarvam-105b
+  # (/v1): same served model, different API version, so earlier /v1 data stays its own arm.
+  - provider: sarvam
+    model_id: sarvam-105b-v2
+    served_model_id: sarvam-105b
+    adapter: openai_compatible
+    base_url: https://api.sarvam.ai/v2
+    max_output_tokens: 16384
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://docs.sarvam.ai/api-reference/chat/chat-completions-v2.md
+    checked_on: 2026-10-25
+    notes: >-
+      Sends model "sarvam-105b" to /v2/chat/completions with reasoning_effort. The docs list
+      sarvam-105b on /v2 but not as a reasoning model; a probe on 2026-10-25 (r02-a request,
+      reasoning_effort low) returned 561 characters of reasoning_content (also echoed as
+      reasoning) with 163 reasoning tokens and a normal tool call. /v2/responses also
+      returned reasoning text; Chat Completions is kept because it is the model's own
+      documented format. Bearer auth. Cap raised from 4096 (Starter plan) to 16,384 on
+      2026-10-30 (model settings policy; the plan's chat limit). The served context is
+      32,768 tokens (2c), so 16,384 of output leaves about 16,000 for input.
+    reasoning_visibility: full
+
+  # Sarvam-hosted open-weight models, through Sarvam's Responses API (/v2/responses), which
+  # returns the full reasoning text as reasoning_text content. Checked on 2026-10-22 from
+  # the docs and GET /v2/models; one tool round trip per model confirmed tool calls and
+  # reasoning text.
+  - provider: sarvam
+    model_id: glm5.3
+    adapter: openai
+    base_url: https://api.sarvam.ai/v2
+    max_output_tokens: 4096
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://docs.sarvam.ai/api/getting-started/models/openweight
+    checked_on: 2026-10-22
+    notes: >-
+      GLM-5.3 open weights served by Sarvam; ID is unversioned. Reasoning is on by default at
+      max; reasoning.effort accepts low or high, and sending "max" returns 400 on this
+      model, so max is requested by omitting the field. Reasoning tokens count toward
+      max_output_tokens (4096 is the Starter plan limit used for Sarvam, 2026-10-21).
+    reasoning_visibility: full
+  - provider: sarvam
+    model_id: deepseekv4.1-flash
+    adapter: openai
+    base_url: https://api.sarvam.ai/v2
+    max_output_tokens: 4096
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://docs.sarvam.ai/api/getting-started/models/openweight
+    checked_on: 2026-10-22
+    notes: >-
+      DeepSeek V4.1 Flash open weights served by Sarvam; ID is unversioned. reasoning.effort
+      low, high or max (default max). Reasoning tokens count toward max_output_tokens.
+    reasoning_visibility: full
+  - provider: sarvam
+    model_id: gemma4
+    adapter: openai
+    base_url: https://api.sarvam.ai/v2
+    max_output_tokens: 4096
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://api.sarvam.ai/v2/models
+    checked_on: 2026-10-30
+    notes: >-
+      Gemma 4 open weights served by Sarvam through /v2/responses, like the other open-weight
+      models. GET /v2/models (2026-10-30) lists "gemma4" with supports_tools true and a
+      131,072-token context; the listing gives no size, the research team names it Gemma 4
+      31B. Reasoning default and the reasoning returned are checked in the 2c live check.
+  - provider: sarvam
+    model_id: kimi-k3
+    adapter: openai
+    base_url: https://api.sarvam.ai/v2
+    max_output_tokens: 4096
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://docs.sarvam.ai/api/token-factory/models/kimi-k3.md
+    checked_on: 2026-10-30
+    notes: >-
+      Kimi K3 open weights served by Sarvam through /v2/responses. Beta: enabled per API key;
+      a key without access gets 400 "This model is currently in beta" (GET /v2/models lists
+      it as beta, whitelisted false, on 2026-10-30). Thinking always on; reasoning.effort
+      low, high or max (default max); the trace is the reasoning item's content[0].text.
+      1,048,576-token context; reasoning counts toward max_output_tokens.
+    reasoning_visibility: full
+
+  # GLM-5.3 through Sarvam's /v2 Chat Completions. A separate agent from glm5.3
+  # (/v2/responses): same served model, different API. Added because only Chat Completions
+  # feeds the model its earlier reasoning (reasoning_content); /v2/responses ignores it
+  # (agent/results/reasoning-probe, 2026-10-30).
+  - provider: sarvam
+    model_id: glm5.3-chat
+    served_model_id: glm5.3
+    adapter: openai_compatible
+    base_url: https://api.sarvam.ai/v2
+    max_output_tokens: 16384
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://docs.sarvam.ai/api/token-factory/models/glm-5-3.md
+    checked_on: 2026-10-30
+    notes: >-
+      Sends model "glm5.3" to /v2/chat/completions. Reasoning on by default at max
+      (reasoning_effort low, high or max); the trace is choices[].message.reasoning_content,
+      and sending it back on the assistant message adds its tokens to the input (probe: +73
+      for 73 reasoning tokens). max_tokens defaults to 2048 on this route, so it is always
+      sent. 1,048,576-token context. Cap 16,384 from 2026-10-30 (model settings policy;
+      the plan's chat limit, checked by deepseek-flash@0.3.1 calls).
+    reasoning_visibility: full
+
+  # Gemma 4 and Kimi K3 through Sarvam's /v2 Chat Completions (model settings policy,
+  # 2026-10-30: every open model on Chat Completions, the API that feeds earlier reasoning
+  # back). Separate agents from gemma4 and kimi-k3 (/v2/responses).
+  - provider: sarvam
+    model_id: gemma4-chat
+    served_model_id: gemma4
+    adapter: openai_compatible
+    base_url: https://api.sarvam.ai/v2
+    max_output_tokens: 16384
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://docs.sarvam.ai/api/token-factory/models/gemma-4-31b.md
+    checked_on: 2026-10-30
+    notes: >-
+      Sends model "gemma4" to /v2/chat/completions. No reasoning unless an effort is set
+      (docs), so at the default nothing comes back to replay. Context 262,144 on the model
+      page, 131,072 in GET /v2/models.
+    reasoning_visibility: full
+  - provider: sarvam
+    model_id: kimi-k3-chat
+    served_model_id: kimi-k3
+    adapter: openai_compatible
+    base_url: https://api.sarvam.ai/v2
+    max_output_tokens: 16384
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://docs.sarvam.ai/api/token-factory/models/kimi-k3.md
+    checked_on: 2026-10-30
+    notes: >-
+      Sends model "kimi-k3" to /v2/chat/completions. Beta: needs access for the key
+      (refused on 2026-10-30). Thinking always on (default max); trace in reasoning_content.
+    reasoning_visibility: full
+
+  # DeepSeek V4.1 Flash through Sarvam's /v2 Chat Completions. A separate agent from
+  # deepseekv4.1-flash (/v2/responses): same served model, different API, so the
+  # Responses data stays its own arm.
+  - provider: sarvam
+    model_id: deepseekv4.1-flash-chat
+    served_model_id: deepseekv4.1-flash
+    adapter: openai_compatible
+    base_url: https://api.sarvam.ai/v2
+    max_output_tokens: 16384
+    fixed_snapshot: false
+    allow_unpinned: true
+    source_url: https://docs.sarvam.ai/api-reference/chat/chat-completions-v2.md
+    checked_on: 2026-10-27
+    notes: >-
+      Sends model "deepseekv4.1-flash" to /v2/chat/completions with reasoning_effort. GET
+      /v2/models (2026-10-27) lists deepseekv4.1-flash with supports_tools true and a
+      1,048,576-token context. Added because on /v2/responses about 1 call in 5 of the
+      tool-tasks-v2 run ended at the output cap with no tool call; a pilot on 2026-10-27
+      showed /v2/responses accepts max_output_tokens 16384, the cap given here (the docs
+      host is not reachable from the sandbox, so the plan limit was checked by that call).
+    reasoning_visibility: full
+
+  # Self-hosted: Gemma 4 26B A4B on Modal (vLLM, OpenAI-compatible). Checked on 2026-10-21
+  # from the deployment's `vllm serve` command (modal app logs), GET /version and
+  # GET /v1/models. GPU: one NVIDIA H200 (tensor parallel 1).
+  - provider: modal
+    model_id: google/gemma-4-26B-A4B-it
+    adapter: openai_compatible
+    base_url: https://ragavan2441--vllm-inference-server.us-east.modal.direct/v1
+    api_key_env: VLLM_API_KEY
+    fixed_snapshot: true
+    hosting: self_hosted
+    weights_source: google/gemma-4-26B-A4B-it
+    weights_revision: 47b6801b24d15ff9bcd8c96dfaea0be9ed3a0301
+    serving_stack: vllm==0.21.0
+    serving_flags:
+      - --served-model-name google/gemma-4-26B-A4B-it llm
+      - --async-scheduling
+      - --no-enforce-eager
+      - --tensor-parallel-size 1
+      - '--limit-mm-per-prompt {"image": 0, "video": 0, "audio": 0}'
+      - --enable-auto-tool-choice
+      - --reasoning-parser gemma4
+      - --tool-call-parser gemma4
+      - '--speculative-config {"model": "google/gemma-4-26B-A4B-it-assistant", "revision": "f188f476dc11dd5bb3014dc861529d316bce49d3", "num_speculative_tokens": 4}'
+    max_model_len: 262144
+    source_url: https://ragavan2441--vllm-inference-server.us-east.modal.direct/v1/models
+    checked_on: 2026-10-21
+    notes: >-
+      Served ids are google/gemma-4-26B-A4B-it and llm (not Gemma26BA4B). Speculative
+      decoding with a pinned assistant model. Pinned by weights revision and vLLM version.
+    reasoning_visibility: full

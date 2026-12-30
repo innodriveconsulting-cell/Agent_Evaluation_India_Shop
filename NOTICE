@@ -1,0 +1,6 @@
+IndiaShop: evaluation of AI shopping agents on an Indian catalogue
+Copyright 2026 Vijay Namperumal and Sriharish J
+
+The JSON schemas in ucp-mcp/schemas/ are copied from the Universal Commerce
+Protocol specification (https://ucp.dev, version 2026-08-25) and remain under
+that project's own licence.

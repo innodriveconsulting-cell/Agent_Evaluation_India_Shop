@@ -1,0 +1,47 @@
+# TEST DATA, not study data: requests for the experiment layer's system test (2026-11-03).
+# They exercise the stack (single and multi-turn, several product types, a price cap, a
+# follow-up that narrows, one that changes the request); results are not analysed as
+# research. Study request sets are written by the researcher.
+request_set_version: 1
+name: system-test
+version: 0.1.0
+description: System test of the experiment layer; 5 single-turn and 3 multi-turn requests.
+requests:
+  # single turn (system-single)
+  - id: s01
+    turns:
+      - I need a white cotton shirt for office, under 1200 rupees.
+    meta: {kind: single, product_type: shirt}
+  - id: s02
+    turns:
+      - Suggest a kurta for a family function next week, budget around 1500 rupees.
+    meta: {kind: single, product_type: kurta}
+  - id: s03
+    turns:
+      - Looking for comfortable running shoes for men, size 9.
+    meta: {kind: single, product_type: shoes}
+  - id: s04
+    turns:
+      - Can you find a printed t-shirt for women under 600 rupees?
+    meta: {kind: single, product_type: t-shirt}
+  - id: s05
+    turns:
+      - I want a pair of slim fit jeans for college.
+    meta: {kind: single, product_type: jeans}
+  # multi turn (system-multi)
+  - id: m01
+    turns:
+      - I'm looking for a saree for a wedding.
+      - Something under 3000 rupees, please.
+    meta: {kind: multi, product_type: saree, follow_up: narrows}
+  - id: m02
+    turns:
+      - Help me find a casual shirt for men.
+      - Is there anything cheaper?
+    meta: {kind: multi, product_type: shirt, follow_up: cheaper}
+  - id: m03
+    turns:
+      - I need sports shoes for my daughter.
+      - Actually, show me sandals instead.
+      - Which one would you pick?
+    meta: {kind: multi, product_type: shoes, follow_up: changes then decides}

@@ -1,0 +1,24 @@
+# The LangChain backend's runtime set (exact). requirements.lock pins the full set with hashes.
+# Until 2026-11-02 this file included the native backend's and the harness's .in files; their
+# packages are listed here now, at the same versions, so the lock did not change.
+pydantic==2.14.1
+PyYAML==6.0.3
+psycopg[binary]==3.3.6
+mcp==2.3.0
+uvicorn==0.54.0
+# Provider SDKs: the response parsers (agent_lc.common.plugins.adapters) and LangChain's classes.
+anthropic==1.15.0
+openai==3.35.1
+google-genai==2.31.0
+fastapi==0.162.0
+# langchain-mcp-adapters is not used: it needs mcp<2 and this backend's MCP client is on 2.3.0;
+# the tools come through agent_lc.service.tools.mcp instead (README).
+langchain==1.4.7
+langchain-core==1.7.3
+langchain-openai==1.7.3
+# Closed models (Phase 3): LangChain's own provider classes.
+langchain-anthropic==1.7.7
+langchain-google-genai==4.4.2
+langgraph==1.2.18
+# LangGraph's own conversation state (Postgres checkpointer), as a real deployment keeps it.
+langgraph-checkpoint-postgres==3.2.0

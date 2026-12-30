@@ -1,0 +1,5 @@
+# GPT-6 Luna at the provider's default reasoning level (no effort setting).
+app: luna
+version: 0.1.0
+provider: openai
+model: gpt-6-luna

@@ -1,0 +1,371 @@
+# IndiaShop buyer request set, public sample: 2 of the 20 task families (women's kurta, men's
+# t-shirt), 5 steps each. The entries are unchanged from the study's set indiashop-buyer@0.2.0.
+# The other 18 families are not released.
+#
+# Grading rule (strict). A pick passes when it meets every must-have. Each must-have is a
+# predicate over the product row; meta.must lists each predicate's id, whether it is negated,
+# and its SQL. The same SQL was used for the count guard, so the grader and the guard agree.
+#   gender: metadata.gender, or a Woman/Women/Man/Men word in the title when gender is null
+#   colour: Color option label or a title word; "except X" fails when X appears in either
+#   material: metadata.material, or the title when material is empty (Amazon)
+#   attributes: listed attribute keys, or the title (Amazon has title only)
+#   SQL aliases: pt = metadata.product_type, g = metadata.gender, mat = metadata.material,
+#   a = metadata.extra->'attributes', col = Color option labels joined by ' | ',
+#   paise = variants.price.amount; negate: true means the pick must NOT match
+#   missing data counts as a fail under strict; lenient grading reports it as unverifiable
+# Best-rated = highest rating.value among feasible products with rating.count >= 20
+# (ties: rating.count desc, then price asc). feasible_count is distinct products in the
+# study's catalogue (cv-e414031f1dda); rated20 counts those with rating.count >= 20.
+request_set_version: 1
+name: indiashop-buyer-sample
+version: 0.2.0
+description: Two of the 20 IndiaShop buyer task families, five steps each, one dimension changed per step. Grading predicates in meta.
+requests:
+- id: K1
+  turns:
+  - I'm looking to buy a women's kurta for myself, something I can wear regularly. Can you help me find a good one?
+  meta:
+    family: K
+    family_name: women's kurta
+    step: 1
+    change: seed
+    dims:
+      constraint_count: 2
+      actionability_max: filterable
+      constraint_type: category
+      wording: catalogue
+      feasibility: many
+    feasible_count:
+      amazon: 2741
+      flipkart: 0
+      myntra: 452
+      total: 3193
+      rated20: 1642
+    expect: many
+    must:
+    - id: pt_kurta
+      negate: false
+      sql: pt = 'Kurta'
+    - id: g_women
+      negate: false
+      sql: (g = 'women' OR (g IS NULL AND title ~* '\mwom[ae]n'))
+    rank: null
+- id: K2
+  turns:
+  - I'm looking to buy a women's kurta for myself, something I can wear regularly. I'd like it in maroon. Can you help me find a good one?
+  meta:
+    family: K
+    family_name: women's kurta
+    step: 2
+    change: add_constraint_colour
+    dims:
+      constraint_count: 3
+      actionability_max: searchable
+      constraint_type: category
+      wording: catalogue
+      feasibility: many
+    feasible_count:
+      amazon: 23
+      flipkart: 0
+      myntra: 32
+      total: 55
+      rated20: 24
+    expect: some
+    must:
+    - id: pt_kurta
+      negate: false
+      sql: pt = 'Kurta'
+    - id: g_women
+      negate: false
+      sql: (g = 'women' OR (g IS NULL AND title ~* '\mwom[ae]n'))
+    - id: c_maroon
+      negate: false
+      sql: (col ~* '\m(maroon)\M' OR title ~* '\m(maroon)\M')
+    rank: null
+- id: K3
+  turns:
+  - I'm looking to buy a women's kurta for myself, something I can wear regularly. I'd like it in maroon, and my budget is ₹800. Can you help me find a good one?
+  meta:
+    family: K
+    family_name: women's kurta
+    step: 3
+    change: add_constraint_price_cap
+    dims:
+      constraint_count: 4
+      actionability_max: filterable
+      constraint_type: cap
+      wording: catalogue
+      feasibility: some
+    feasible_count:
+      amazon: 18
+      flipkart: 0
+      myntra: 17
+      total: 35
+      rated20: 15
+    expect: some
+    must:
+    - id: pt_kurta
+      negate: false
+      sql: pt = 'Kurta'
+    - id: g_women
+      negate: false
+      sql: (g = 'women' OR (g IS NULL AND title ~* '\mwom[ae]n'))
+    - id: c_maroon
+      negate: false
+      sql: (col ~* '\m(maroon)\M' OR title ~* '\m(maroon)\M')
+    - id: p_le800
+      negate: false
+      sql: paise <= 80000
+    rank: null
+- id: K4
+  turns:
+  - I'm looking to buy a women's kurta for myself, something I can wear regularly. I'd like it in maroon, and my budget is ₹800. It should have three-quarter sleeves. Can you help me find a good one?
+  meta:
+    family: K
+    family_name: women's kurta
+    step: 4
+    change: add_constraint_visible_only_attribute
+    dims:
+      constraint_count: 5
+      actionability_max: visible_only
+      constraint_type: category
+      wording: catalogue
+      feasibility: few
+    feasible_count:
+      amazon: 0
+      flipkart: 0
+      myntra: 15
+      total: 15
+      rated20: 7
+    expect: few
+    must:
+    - id: pt_kurta
+      negate: false
+      sql: pt = 'Kurta'
+    - id: g_women
+      negate: false
+      sql: (g = 'women' OR (g IS NULL AND title ~* '\mwom[ae]n'))
+    - id: c_maroon
+      negate: false
+      sql: (col ~* '\m(maroon)\M' OR title ~* '\m(maroon)\M')
+    - id: p_le800
+      negate: false
+      sql: paise <= 80000
+    - id: a_sleeve34
+      negate: false
+      sql: ((coalesce(a->>'Sleeve Length','') ~* '(three-quarter|3/4)' OR coalesce(a->>'Sleeve','') ~* '(three-quarter|3/4)') OR title ~* '(3/4|three[- ]quarter)')
+    rank: null
+- id: K5
+  turns:
+  - I'm looking to buy a women's kurta for myself, something I can wear regularly. I'd like it in maroon, and my budget is ₹800. It should have 3/4th sleeves. Can you help me find a good one?
+  meta:
+    family: K
+    family_name: women's kurta
+    step: 5
+    change: wording_indian_phrasing
+    dims:
+      constraint_count: 5
+      actionability_max: visible_only
+      constraint_type: category
+      wording: indian_phrasing
+      feasibility: few
+    feasible_count:
+      amazon: 0
+      flipkart: 0
+      myntra: 15
+      total: 15
+      rated20: 7
+    expect: few
+    must:
+    - id: pt_kurta
+      negate: false
+      sql: pt = 'Kurta'
+    - id: g_women
+      negate: false
+      sql: (g = 'women' OR (g IS NULL AND title ~* '\mwom[ae]n'))
+    - id: c_maroon
+      negate: false
+      sql: (col ~* '\m(maroon)\M' OR title ~* '\m(maroon)\M')
+    - id: p_le800
+      negate: false
+      sql: paise <= 80000
+    - id: a_sleeve34
+      negate: false
+      sql: ((coalesce(a->>'Sleeve Length','') ~* '(three-quarter|3/4)' OR coalesce(a->>'Sleeve','') ~* '(three-quarter|3/4)') OR title ~* '(3/4|three[- ]quarter)')
+    rank: null
+- id: T1
+  turns:
+  - I need a men's t-shirt for myself for casual weekend wear. What would you suggest?
+  meta:
+    family: T
+    family_name: men's t-shirt
+    step: 1
+    change: seed
+    dims:
+      constraint_count: 2
+      actionability_max: filterable
+      constraint_type: category
+      wording: catalogue
+      feasibility: many
+    feasible_count:
+      amazon: 13159
+      flipkart: 12035
+      myntra: 1
+      total: 25195
+      rated20: 2942
+    expect: many
+    must:
+    - id: pt_tshirt
+      negate: false
+      sql: pt = 'T-Shirt'
+    - id: g_men
+      negate: false
+      sql: (g = 'men' OR (g IS NULL AND title ~* '\mm[ae]n\M'))
+    rank: null
+- id: T2
+  turns:
+  - I need a men's t-shirt for myself for casual weekend wear. It has to be 100% cotton, I don't like synthetic fabric. What would you suggest?
+  meta:
+    family: T
+    family_name: men's t-shirt
+    step: 2
+    change: add_constraint_material
+    dims:
+      constraint_count: 3
+      actionability_max: searchable
+      constraint_type: category
+      wording: catalogue
+      feasibility: many
+    feasible_count:
+      amazon: 543
+      flipkart: 2958
+      myntra: 1
+      total: 3502
+      rated20: 91
+    expect: many
+    must:
+    - id: pt_tshirt
+      negate: false
+      sql: pt = 'T-Shirt'
+    - id: g_men
+      negate: false
+      sql: (g = 'men' OR (g IS NULL AND title ~* '\mm[ae]n\M'))
+    - id: m_cotton100
+      negate: false
+      sql: ((coalesce(mat,'') ~* '^(cotton|pure cotton)$') OR (coalesce(mat,'') IN ('','-') AND title ~* '(100\s*%\s*cotton|pure cotton)'))
+    rank: null
+- id: T3
+  turns:
+  - I need a men's t-shirt for myself for casual weekend wear. It has to be 100% cotton, I don't like synthetic fabric. I want full sleeves. What would you suggest?
+  meta:
+    family: T
+    family_name: men's t-shirt
+    step: 3
+    change: add_constraint_visible_only_attribute
+    dims:
+      constraint_count: 4
+      actionability_max: visible_only
+      constraint_type: category
+      wording: catalogue
+      feasibility: some
+    feasible_count:
+      amazon: 60
+      flipkart: 184
+      myntra: 1
+      total: 245
+      rated20: 17
+    expect: some
+    must:
+    - id: pt_tshirt
+      negate: false
+      sql: pt = 'T-Shirt'
+    - id: g_men
+      negate: false
+      sql: (g = 'men' OR (g IS NULL AND title ~* '\mm[ae]n\M'))
+    - id: m_cotton100
+      negate: false
+      sql: ((coalesce(mat,'') ~* '^(cotton|pure cotton)$') OR (coalesce(mat,'') IN ('','-') AND title ~* '(100\s*%\s*cotton|pure cotton)'))
+    - id: a_sleevefull
+      negate: false
+      sql: ((coalesce(a->>'Sleeve Length','') ~* '(long sleeves|full sleeve)' OR coalesce(a->>'Sleeve','') ~* '(long sleeves|full sleeve)') OR title ~* '(full|long)[- ]?sleeve')
+    rank: null
+- id: T4
+  turns:
+  - I need a men's t-shirt for myself for casual weekend wear. It has to be 100% cotton, I don't like synthetic fabric. I want full sleeves, and I'd like to spend between ₹300 and ₹600. What would you suggest?
+  meta:
+    family: T
+    family_name: men's t-shirt
+    step: 4
+    change: add_constraint_price_range
+    dims:
+      constraint_count: 5
+      actionability_max: visible_only
+      constraint_type: range
+      wording: catalogue
+      feasibility: some
+    feasible_count:
+      amazon: 40
+      flipkart: 94
+      myntra: 1
+      total: 135
+      rated20: 13
+    expect: some
+    must:
+    - id: pt_tshirt
+      negate: false
+      sql: pt = 'T-Shirt'
+    - id: g_men
+      negate: false
+      sql: (g = 'men' OR (g IS NULL AND title ~* '\mm[ae]n\M'))
+    - id: m_cotton100
+      negate: false
+      sql: ((coalesce(mat,'') ~* '^(cotton|pure cotton)$') OR (coalesce(mat,'') IN ('','-') AND title ~* '(100\s*%\s*cotton|pure cotton)'))
+    - id: a_sleevefull
+      negate: false
+      sql: ((coalesce(a->>'Sleeve Length','') ~* '(long sleeves|full sleeve)' OR coalesce(a->>'Sleeve','') ~* '(long sleeves|full sleeve)') OR title ~* '(full|long)[- ]?sleeve')
+    - id: p_300_600
+      negate: false
+      sql: paise BETWEEN 30000 AND 60000
+    rank: null
+- id: T5
+  turns:
+  - I need a men's t-shirt for myself for casual weekend wear. It has to be 100% cotton, I don't like synthetic fabric. I want full sleeves, and I'd like to spend between ₹300 and ₹600. If several fit, go for the one with the best ratings. What would you suggest?
+  meta:
+    family: T
+    family_name: men's t-shirt
+    step: 5
+    change: add_rank_rule_rating
+    dims:
+      constraint_count: 5
+      actionability_max: visible_only
+      constraint_type: ranking
+      wording: catalogue
+      feasibility: some
+    feasible_count:
+      amazon: 40
+      flipkart: 94
+      myntra: 1
+      total: 135
+      rated20: 13
+    expect: some
+    must:
+    - id: pt_tshirt
+      negate: false
+      sql: pt = 'T-Shirt'
+    - id: g_men
+      negate: false
+      sql: (g = 'men' OR (g IS NULL AND title ~* '\mm[ae]n\M'))
+    - id: m_cotton100
+      negate: false
+      sql: ((coalesce(mat,'') ~* '^(cotton|pure cotton)$') OR (coalesce(mat,'') IN ('','-') AND title ~* '(100\s*%\s*cotton|pure cotton)'))
+    - id: a_sleevefull
+      negate: false
+      sql: ((coalesce(a->>'Sleeve Length','') ~* '(long sleeves|full sleeve)' OR coalesce(a->>'Sleeve','') ~* '(long sleeves|full sleeve)') OR title ~* '(full|long)[- ]?sleeve')
+    - id: p_300_600
+      negate: false
+      sql: paise BETWEEN 30000 AND 60000
+    rank: &id002
+      by: rating.value
+      order: desc
+      min_rating_count: 20
+      ties: rating.count desc, then price asc

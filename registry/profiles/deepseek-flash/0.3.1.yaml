@@ -1,0 +1,11 @@
+# DeepSeek V4.1 Flash (open weights) served by Sarvam, /v2/chat/completions, default
+# reasoning, history_reasoning: replay. 0.3.1: 16,384 output tokens (the registry entry's
+# cap), because 0.3.0 hit the 4,096 cap in 3 of 21 calls while writing a tool call. Its
+# output budget now differs from the other models (4,096).
+app: deepseek-flash
+version: 0.3.1
+provider: sarvam
+model: deepseekv4.1-flash-chat
+params:
+  max_output_tokens: 16384
+history_reasoning: replay

@@ -1,0 +1,5 @@
+# Claude Haiku 5.5 at the provider's default reasoning level (effort high by default).
+app: haiku
+version: 0.1.0
+provider: anthropic
+model: claude-haiku-5-5

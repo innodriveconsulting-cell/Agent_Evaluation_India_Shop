@@ -1,0 +1,5 @@
+# Gemini 3.5 Flash-Lite at the provider's default thinking level (minimal by default).
+app: gemini-flash-lite
+version: 0.1.0
+provider: google
+model: gemini-3.5-flash-lite

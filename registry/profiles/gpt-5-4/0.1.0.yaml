@@ -1,0 +1,11 @@
+# gpt-5.4 (openai, dated snapshot gpt-5.4-2026-03-05), closed model: the OpenAI model for now
+# (decided 2026-10-31, in place of luna). Follows agent/model_settings.yaml: no sampling
+# parameter (provider defaults), reasoning effort at the provider default, 16,384 output
+# tokens. On the LangGraph backend the only other setting sent is the one that makes
+# reasoning visible in the responses (agent_lc.engine.VISIBILITY: reasoning.summary auto).
+app: gpt-5-4
+version: 0.1.0
+provider: openai
+model: gpt-5.4
+params:
+  max_output_tokens: 16384

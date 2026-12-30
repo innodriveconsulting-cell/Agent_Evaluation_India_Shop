@@ -1,0 +1,5 @@
+# Gemma 4 26B A4B (open weights) on the self-hosted vLLM server, default (no thinking).
+app: gemma-4
+version: 0.1.0
+provider: modal
+model: google/gemma-4-26B-A4B-it
