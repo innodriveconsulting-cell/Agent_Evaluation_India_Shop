@@ -1,6 +1,6 @@
-# IndiaShop: evaluation of AI shopping agents on an Indian catalogue
+# Evaluating AI Shopping Agents on an Indian E-Commerce Catalogue
 
-Code and sample tasks for the paper *Evaluation of AI Shopping Agents on a Catalogue from India's Online Shopping Marketplaces* (Vijay Namperumal and Sriharish J).
+Code and sample tasks for the paper *Evaluating AI Shopping Agents on an Indian E-Commerce Catalogue* (Vijay Namperumal and Sriharish J).
 
 ## Contents
 
